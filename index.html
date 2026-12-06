@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Test de Compatibilidad 💘</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💘</text></svg>" />
+    <link rel="preload" as="image" href="./img/me.webp" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="app" x-data="loveGame" x-cloak>
+      <!-- ============ LOGO ============ -->
+      <header class="brand">
+        <span class="brand-name" x-text="appName"></span>
+      </header>
+
+      <!-- ============ 1. FORMULARIO POR PASOS ============ -->
+      <section class="screen" x-show="screen === 'form'">
+        <form class="card wizard" @submit.prevent="nextStep" novalidate>
+          <div class="wizard-top">
+            <button type="button" class="icon-btn" @click="prevStep" :style="{ visibility: formStep > 0 ? 'visible' : 'hidden' }" aria-label="Paso anterior">←</button>
+            <div class="wizard-progress" role="progressbar" :aria-valuenow="formStep + 1" aria-valuemin="1" :aria-valuemax="formSteps">
+              <div :style="`width: ${((formStep + 1) / formSteps) * 100}%`"></div>
+            </div>
+            <span class="wizard-count" x-text="`${formStep + 1}/${formSteps}`"></span>
+          </div>
+
+          <!-- Paso 1: nombre -->
+          <div class="step" data-step="0" x-show="formStep === 0">
+            <div class="badge">💘 Algoritmo del amor v2.6</div>
+            <h1>Test de Compatibilidad</h1>
+            <p class="lead">Responde 4 preguntas rápidas y descubre, con precisión científica*, tu tipo de chico ideal.</p>
+            <label class="q" for="f-name">¿Cómo te llamas?</label>
+            <input id="f-name" type="text" x-model="form.name" @input="formError = ''" placeholder="Tu nombre" maxlength="30"
+                   autocomplete="given-name" autocapitalize="words" enterkeyhint="next" data-autofocus />
+            <p class="reaction" x-show="nameReaction" x-text="nameReaction"></p>
+          </div>
+
+          <!-- Paso 2: fecha de nacimiento -->
+          <div class="step" data-step="1" x-show="formStep === 1">
+            <div class="step-emoji">🎂</div>
+            <label class="q" for="f-birth">¿Cuándo naciste?</label>
+            <p class="hint">Tu signo dice mucho de tu tipo ideal 🔮</p>
+            <input id="f-birth" type="date" x-model="form.birth" @input="formError = ''" :min="birthMin" :max="birthMax" />
+            <p class="reaction" x-show="birthReaction" x-text="birthReaction"></p>
+          </div>
+
+          <!-- Paso 3: estatura -->
+          <div class="step" data-step="2" x-show="formStep === 2">
+            <div class="step-emoji">📏</div>
+            <label class="q" for="f-height">¿Cuánto mides?</label>
+            <div class="height-value"><strong x-text="heightMeters"></strong> m <span x-text="`(${form.height} cm)`"></span></div>
+            <div class="height-control">
+              <button type="button" class="icon-btn" @click="nudgeHeight(-1)" aria-label="Restar 1 cm">−</button>
+              <input id="f-height" type="range" x-model.number="form.height" :min="limits.minHeight" :max="limits.maxHeight" step="1" data-autofocus />
+              <button type="button" class="icon-btn" @click="nudgeHeight(1)" aria-label="Sumar 1 cm">+</button>
+            </div>
+            <div class="range-labels"><span x-text="`${limits.minHeight} cm`"></span><span x-text="`${limits.maxHeight} cm`"></span></div>
+            <p class="reaction" x-text="heightReaction"></p>
+          </div>
+
+          <!-- Paso 4: género musical -->
+          <div class="step" data-step="3" x-show="formStep === 3">
+            <div class="step-emoji">🎶</div>
+            <p class="q">¿Qué música te mueve?</p>
+            <div class="genres">
+              <template x-for="g in genres" :key="g.label">
+                <button type="button" class="genre" :class="{ on: form.genre === g.label }" @click="chooseGenre(g.label)" x-text="g.label"></button>
+              </template>
+            </div>
+          </div>
+
+          <p class="error" role="alert" x-show="formError" x-text="formError"></p>
+          <button class="btn" type="submit" x-show="formStep < 3">Siguiente →</button>
+          <p class="fine" x-show="formStep === 0">*Precisión científica no garantizada por ninguna institución.</p>
+        </form>
+      </section>
+
+      <!-- ============ 2. CALCULANDO ============ -->
+      <section class="screen" x-show="screen === 'loading'">
+        <div class="card center">
+          <div class="beat">💗</div>
+          <h2>Calculando perfil de compatibilidad…</h2>
+          <div class="progress"><div class="progress-bar" :style="`width: ${loadingProgress}%`"></div></div>
+          <ul class="loading-lines">
+            <template x-for="(line, i) in loadingLines" :key="i">
+              <li x-text="line"></li>
+            </template>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 3. RONDAS 1 VS 1 ============ -->
+      <section class="screen" x-show="screen === 'rounds'">
+        <div class="round-header">
+          <div class="badge" x-text="`Ronda ${roundIndex + 1} de ${totalRounds}`"></div>
+          <h2>¿Cuál te gusta más?</h2>
+          <div class="dots">
+            <template x-for="n in totalRounds" :key="n">
+              <span :class="{ on: n <= roundIndex + 1 }"></span>
+            </template>
+          </div>
+        </div>
+
+        <div class="versus">
+          <template x-for="(c, i) in currentPair" :key="c.id">
+            <div class="versus-slot">
+              <button
+                type="button"
+                class="pick"
+                :class="{ chosen: picked === c.id, faded: picked && picked !== c.id }"
+                @click="choose(c.id)"
+              >
+                <img :src="c.img" :alt="c.name" width="600" height="600" />
+                <span class="pick-name" x-text="c.name"></span>
+              </button>
+            </div>
+          </template>
+          <div class="vs">VS</div>
+        </div>
+      </section>
+
+      <!-- ============ 4. CUADRÍCULA 3x3 ============ -->
+      <section class="screen" x-show="screen === 'grid'">
+        <div class="grid-header">
+          <div class="badge">🔮 Resultado del algoritmo</div>
+          <p class="grid-intro">
+            <template x-for="(part, i) in gridIntroParts" :key="i">
+              <span :class="{ hl: part.hl }" x-text="part.text"></span>
+            </template>
+          </p>
+        </div>
+
+        <div class="grid-stage">
+          <div class="grid" :class="{ done }" :style="gridStyle">
+            <template x-for="(c, i) in gridCelebs" :key="c.id">
+              <button
+                type="button"
+                class="tile"
+                :class="{ rejected: rejectedIds.includes(c.id), tiny: rejections >= 3 }"
+                :style="cellStyle(i)"
+                :tabindex="done ? -1 : 0"
+                :aria-hidden="done"
+                @click="reject(c.id)"
+              >
+                <img :src="c.img" :alt="c.name" width="600" height="600" />
+                <span class="tile-name" x-text="c.name"></span>
+              </button>
+            </template>
+
+            <button type="button" class="tile me" :class="{ glow: done }" style="grid-row: 2; grid-column: 2" @click="pickMe()">
+              <img :src="me.img" :alt="me.name" width="600" height="600" />
+              <span class="tile-name" x-text="done ? 'Tócame 💘' : me.name"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-footer">
+          <!-- se recrea en cada rechazo para repetir la animación -->
+          <template x-for="k in (message ? [messageKey] : [])" :key="k">
+            <p class="taunt" x-text="message"></p>
+          </template>
+          <p class="counter" x-show="rejections > 0">
+            Rechazos: <strong x-text="rejections"></strong> / <span x-text="maxRejections"></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ 5. FINAL ============ -->
+      <section class="screen" x-show="screen === 'final'">
+        <div class="hearts" aria-hidden="true">
+          <template x-for="(h, i) in hearts" :key="i">
+            <span
+              x-text="h.emoji"
+              :style="`left:${h.left}%; animation-delay:${h.delay}s; animation-duration:${h.duration}s; font-size:${h.size}px`"
+            ></span>
+          </template>
+        </div>
+        <div class="card center final">
+          <div class="final-photo"><img :src="me.img" :alt="me.name" width="600" height="600" /></div>
+          <h1 class="final-title" x-text="finalMessage"></h1>
+          <p class="lead" x-text="finalSubtitle"></p>
+          <div class="match">Compatibilidad: <strong>100%</strong></div>
+          <button class="btn" type="button" @click="reset()">Reiniciar 🔁</button>
+        </div>
+      </section>
+      <!-- ============ FOOTER (solo inicio y final) ============ -->
+      <footer class="footer" x-show="(screen === 'form' && formStep === 0) || screen === 'final'">
+        <p>Hecho con 💘 por <span x-text="me.name"></span> · Es solo un juego</p>
+        <details class="credits" @toggle="$el.open && $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'end' }))">
+          <summary>Créditos de fotos</summary>
+          <div class="credits-panel">
+            <p>Fotos de Wikimedia Commons, recortadas y convertidas a WebP:</p>
+            <ul>
+              <template x-for="c in credits" :key="c.name">
+                <li>
+                  <strong x-text="c.name"></strong> —
+                  <a :href="c.url" target="_blank" rel="noopener" x-text="c.author"></a>,
+                  <span x-text="c.license"></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </details>
+      </footer>
+    </main>
+  </body>
+</html>
