@@ -17,7 +17,7 @@ import {
 } from './data/gameData.js'
 import { PHOTO_CREDITS } from './data/credits.js'
 import { buildProfile, zodiac } from './utils/profile.js'
-import { ageFrom, birthBounds, validateName, validateBirth, validateHeight } from './utils/validation.js'
+import { ageFrom, validateName, validateBirth, validateHeight } from './utils/validation.js'
 
 const FORM_STEPS = 4 // nombre, fecha, estatura, género
 
@@ -53,6 +53,7 @@ const LINE_DELAY = 650 // ms entre líneas de "calculando"
 const initialState = () => ({
   screen: 'form', // form | loading | rounds | grid | final
   form: { name: '', birth: '', height: FORM_LIMITS.defaultHeight, genre: '' },
+  birthParts: { d: '', m: '', y: '' }, // selects de día / mes / año → form.birth ('YYYY-MM-DD')
   formStep: 0, // 0 nombre · 1 fecha · 2 estatura · 3 género
   formError: '',
   loadingLines: [],
@@ -79,8 +80,13 @@ export default () => ({
   maxRejections: MAX_REJECTIONS,
   formSteps: FORM_STEPS,
   limits: FORM_LIMITS,
-  birthMin: birthBounds().min,
-  birthMax: birthBounds().max,
+  months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+  /** Años posibles según FORM_LIMITS, del más reciente al más antiguo. */
+  years: (() => {
+    const now = new Date().getFullYear()
+    const from = now - FORM_LIMITS.minAge
+    return Array.from({ length: FORM_LIMITS.maxAge - FORM_LIMITS.minAge + 1 }, (_, i) => from - i)
+  })(),
   hearts: Array.from({ length: 24 }, (_, i) => ({
     left: Math.random() * 100,
     delay: Math.random() * 4,
@@ -96,6 +102,20 @@ export default () => ({
   },
   get nameReaction() {
     return validateName(this.form.name) ? '' : NAME_REACTION(this.form.name.trim().split(' ')[0])
+  },
+  /** Días del mes elegido (28–31). Sin año, febrero permite 29. */
+  get birthDays() {
+    const { m, y } = this.birthParts
+    const n = m ? new Date(Number(y) || 2000, Number(m), 0).getDate() : 31
+    return Array.from({ length: n }, (_, i) => i + 1)
+  },
+  updateBirth() {
+    this.formError = ''
+    const p = this.birthParts
+    // si el día ya no existe en el mes elegido (31 de abril…), se ajusta al último día
+    if (p.d && Number(p.d) > this.birthDays.length) p.d = String(this.birthDays.length)
+    const pad = (n) => String(n).padStart(2, '0')
+    this.form.birth = p.d && p.m && p.y ? `${p.y}-${pad(p.m)}-${pad(p.d)}` : ''
   },
   get birthReaction() {
     if (validateBirth(this.form.birth)) return ''
@@ -115,7 +135,7 @@ export default () => ({
   nextStep() {
     const check = [
       () => validateName(this.form.name),
-      () => validateBirth(this.form.birth),
+      () => (this.form.birth ? validateBirth(this.form.birth) : 'Elige día, mes y año 🎂'),
       () => validateHeight(this.form.height),
       () => (this.form.genre ? '' : 'Elige un género 🎶'),
     ][this.formStep]
@@ -138,7 +158,7 @@ export default () => ({
     this.formError = ''
     this.later(() => this.nextStep(), 250)
   },
-  /** Enfoca el campo del paso actual (no la fecha: en iOS abriría el selector de golpe). */
+  /** Enfoca el primer campo del paso actual (en la fecha, el select del día). */
   focusStep() {
     this.$nextTick(() => this.$root.querySelector(`[data-step="${this.formStep}"] [data-autofocus]`)?.focus())
   },

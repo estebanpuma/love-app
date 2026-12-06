@@ -1,9 +1,6 @@
 // Validaciones del formulario: devuelven '' si todo está bien o el mensaje de error.
 import { FORM_LIMITS } from '../data/gameData.js'
 
-const pad = (n) => String(n).padStart(2, '0')
-const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-
 /** Edad cumplida a hoy a partir de 'YYYY-MM-DD'. */
 export function ageFrom(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number)
@@ -11,14 +8,6 @@ export function ageFrom(dateStr) {
   let age = now.getFullYear() - y
   if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--
   return age
-}
-
-/** Fechas límite para el <input type="date"> según las edades permitidas. */
-export function birthBounds() {
-  const now = new Date()
-  const max = new Date(now.getFullYear() - FORM_LIMITS.minAge, now.getMonth(), now.getDate())
-  const min = new Date(now.getFullYear() - FORM_LIMITS.maxAge - 1, now.getMonth(), now.getDate() + 1)
-  return { min: iso(min), max: iso(max) }
 }
 
 export function validateName(value) {

@@ -48,9 +48,28 @@
           <!-- Paso 2: fecha de nacimiento -->
           <div class="step" data-step="1" x-show="formStep === 1">
             <div class="step-emoji">🎂</div>
-            <label class="q" for="f-birth">¿Cuándo naciste?</label>
+            <p class="q" id="q-birth">¿Cuándo naciste?</p>
             <p class="hint">Tu signo dice mucho de tu tipo ideal 🔮</p>
-            <input id="f-birth" type="date" x-model="form.birth" @input="formError = ''" :min="birthMin" :max="birthMax" />
+            <div class="date-selects" role="group" aria-labelledby="q-birth">
+              <select x-model="birthParts.d" @change="updateBirth()" aria-label="Día" data-autofocus>
+                <option value="" disabled>Día</option>
+                <template x-for="d in birthDays" :key="d">
+                  <option :value="String(d)" x-text="d"></option>
+                </template>
+              </select>
+              <select x-model="birthParts.m" @change="updateBirth()" aria-label="Mes">
+                <option value="" disabled>Mes</option>
+                <template x-for="(name, i) in months" :key="i">
+                  <option :value="String(i + 1)" x-text="name"></option>
+                </template>
+              </select>
+              <select x-model="birthParts.y" @change="updateBirth()" aria-label="Año">
+                <option value="" disabled>Año</option>
+                <template x-for="y in years" :key="y">
+                  <option :value="String(y)" x-text="y"></option>
+                </template>
+              </select>
+            </div>
             <p class="reaction" x-show="birthReaction" x-text="birthReaction"></p>
           </div>
 

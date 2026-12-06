@@ -354,8 +354,43 @@ h2 {
   appearance: none;
 }
 
-.wizard input[type='date'] {
-  display: block;
+.date-selects {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr 1.1fr;
+  gap: 8px;
+}
+
+.date-selects select {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 28px 0 12px;
+  font: inherit;
+  font-size: 17px; /* >= 16px evita el zoom automático en iOS */
+  font-weight: 600;
+  color: var(--text);
+  border: 2px solid var(--pink-100);
+  border-radius: 14px;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  /* flechita propia para que se vea igual en todos los navegadores */
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e62968' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.date-selects select:invalid,
+.date-selects select:has(option[value='']:checked) {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.date-selects select:focus-visible {
+  border-color: var(--pink-300);
+  box-shadow: 0 0 0 4px rgba(255, 143, 182, 0.25);
 }
 
 .wizard input:focus-visible {
