@@ -37,6 +37,17 @@ npm run build
 npm run preview    # http://localhost:4180
 ```
 
+## PWA (instalable y sin internet)
+
+La app se puede instalar en el celular y funciona sin conexión después de la primera visita
+(`vite-plugin-pwa`, configurado en `vite.config.js`).
+
+- **Android / Chrome:** menú ⋮ → *Instalar app* (o el aviso que aparece solo).
+- **iPhone / Safari:** botón Compartir → *Agregar a pantalla de inicio*.
+- Al publicar una versión nueva, el celular la descarga sola la próxima vez que abra la app.
+- Íconos en `public/icons/`, generados con `python scripts/make-icons.py`.
+- El service worker solo se activa con `npm run build` + `npm run preview` (no en `npm run dev`).
+
 ## Fotos y créditos
 
 28 famosos: 14 aportados por el autor y 14 de Wikimedia Commons con licencia libre
