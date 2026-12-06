@@ -5,3 +5,6 @@ dist
 
 # originales en alta resolución (solo local, no se publican)
 assets-src/
+
+# notas personales (no se suben)
+IDEAS.md

@@ -17,6 +17,7 @@ import {
 } from './data/gameData.js'
 import { PHOTO_CREDITS } from './data/credits.js'
 import { buildProfile, zodiac } from './utils/profile.js'
+import { onUpdateReady, applyUpdate } from './pwa.js'
 import { ageFrom, validateName, validateBirth, validateHeight } from './utils/validation.js'
 
 const FORM_STEPS = 4 // nombre, fecha, estatura, género
@@ -95,6 +96,20 @@ export default () => ({
     emoji: ['💘', '💖', '❤️', '💕', '✨'][i % 5],
   })),
   timers: [],
+  updatePending: false, // hay una versión nueva de la app esperando
+
+  init() {
+    onUpdateReady(() => {
+      this.updatePending = true
+      this.applyUpdateIfIdle()
+    })
+  },
+  /** Aplica la actualización solo en la portada sin nada escrito: nunca corta una partida. */
+  applyUpdateIfIdle() {
+    if (this.updatePending && this.screen === 'form' && this.formStep === 0 && !this.form.name.trim()) {
+      applyUpdate()
+    }
+  },
 
   // ---------- formulario por pasos ----------
   get formProgress() {
@@ -268,5 +283,6 @@ export default () => ({
     this.timers = []
     Object.assign(this, initialState())
     window.scrollTo({ top: 0 })
+    this.applyUpdateIfIdle()
   },
 })

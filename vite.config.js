@@ -9,8 +9,10 @@ export default defineConfig({
   preview: { port: 4180, strictPort: true },
   plugins: [
     VitePWA({
-      // El service worker se actualiza solo cuando publicas una versión nueva.
-      registerType: 'autoUpdate',
+      // 'prompt' + registro propio (src/pwa.js): la versión nueva se aplica cuando no hay
+      // una partida en curso, y se busca cada vez que la app vuelve a primer plano.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-64.png'],
       manifest: {
         name: 'Match Perfecto 💘',
@@ -30,6 +32,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Controla la página desde la primera visita (las versiones nuevas igual esperan a src/pwa.js).
+        clientsClaim: true,
         // Todo se guarda en el celular al abrirla la primera vez: funciona sin internet.
         // Solo .woff2 (los navegadores actuales); se omiten los .woff antiguos.
         globPatterns: ['**/*.{html,js,css,webp,png,woff2}'],
