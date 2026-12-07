@@ -214,7 +214,7 @@
       </section>
       <!-- ============ FOOTER (solo inicio y final) ============ -->
       <footer class="footer" x-show="(screen === 'form' && formStep === 0) || screen === 'final'">
-        <p>Hecho con 💘 por <span x-text="me.name"></span> · Es solo un juego</p>
+        <p>Hecho con 💘 por <span x-text="me.name"></span> · </p>
         <details class="credits" @toggle="$el.open && $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'end' }))">
           <summary>Créditos de fotos</summary>
           <div class="credits-panel">
