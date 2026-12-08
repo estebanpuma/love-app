@@ -71,7 +71,7 @@ export const MAX_REJECTIONS = 6
 
 /** Límites del formulario para que los datos sean creíbles. */
 export const FORM_LIMITS = {
-  minAge: 15, // edad mínima permitida
+  minAge: 18, // edad mínima permitida
   maxAge: 80, // edad máxima (evita años absurdos como 1900)
   minHeight: 120, // cm
   maxHeight: 200, // cm
@@ -86,6 +86,23 @@ export const HEIGHT_REACTIONS = [
   { max: 184, text: 'Altura de modelo, ¿eh? 💃' },
   { max: Infinity, text: '¡Altura de pasarela! Necesitas a alguien a tu nivel 👠' },
 ]
+
+/** Comentario por signo bajo la fecha de nacimiento. Si falta un signo, se usa SIGN_REACTION_FALLBACK. */
+export const SIGN_REACTIONS = {
+  Aries: 'Aries detectado… fuego puro 🔥',
+  Tauro: 'Tauro detectado… terco pero irresistible 😏',
+  Géminis: 'Géminis detectado… doble personalidad 👀',
+  Cáncer: 'Cáncer detectado… corazón blandito 🥺',
+  Leo: 'Leo detectado… le gusta brillar ✨',
+  Virgo: 'Virgo detectado… perfeccionista 🧐',
+  Libra: 'Libra detectado… encanto diplomático 💅',
+  Escorpio: 'Escorpio detectado… peligroso 🤨',
+  Sagitario: 'Sagitario detectado… interesante 🤨',
+  Capricornio: 'Capricornio detectado… formal y ambicioso 💼',
+  Acuario: 'Acuario detectado… impredecible 🛸',
+  Piscis: 'Piscis detectado… soñador 🌊',
+}
+export const SIGN_REACTION_FALLBACK = (sign) => `${sign} detectado… interesante 🤨`
 
 /** Comentario al escribir el nombre (se muestra al pasar al siguiente paso). */
 export const NAME_REACTION = (name) => `${name}… bonito nombre 😏`
@@ -106,12 +123,18 @@ export const MUSIC_GENRES = [
 //  TEXTOS
 // ---------------------------------------------------------------------
 
-/** Mensaje de la pantalla final. */
-export const FINAL_MESSAGE = (name) =>
-  `¡Felicidades, ${name}! Encontraste a tu tipo de chico ideal: feo, fuerte y formal`
+/** Título grande de la pantalla final. */
+export const FINAL_TITLE = 'ANÁLISIS COMPLETADO ✅'
 
-/** Subtítulo de la pantalla final. */
-export const FINAL_SUBTITLE = 'El algoritmo nunca se equivoca. Compatibilidad confirmada: 100% 💘'
+/** Líneas de la pantalla final, en orden. */
+export const FINAL_LINES = (name) => [
+  `${name}, tu match ideal ha sido identificado.`,
+  'Perfil: feo, fuerte y formal.',
+]
+
+/** Nota pequeña debajo del distintivo de compatibilidad. */
+export const FINAL_NOTE =
+  '⚠️ Nota del sistema: Se requiere validación en persona. Una que otra 🚩. Úsese bajo su responsabilidad.'
 
 /** Intro de la cuadrícula. `p` = perfil calculado en utils/profile.js */
 export const GRID_INTRO = (p) =>

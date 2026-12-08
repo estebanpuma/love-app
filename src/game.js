@@ -5,8 +5,11 @@ import {
   RANDOM_ROUNDS,
   MAX_REJECTIONS,
   MUSIC_GENRES,
-  FINAL_MESSAGE,
-  FINAL_SUBTITLE,
+  FINAL_TITLE,
+  FINAL_LINES,
+  FINAL_NOTE,
+  SIGN_REACTIONS,
+  SIGN_REACTION_FALLBACK,
   GRID_INTRO,
   REJECTION_MESSAGES,
   LOADING_LINES,
@@ -18,7 +21,7 @@ import {
 import { PHOTO_CREDITS } from './data/credits.js'
 import { buildProfile, zodiac } from './utils/profile.js'
 import { onUpdateReady, applyUpdate } from './pwa.js'
-import { ageFrom, validateName, validateBirth, validateHeight } from './utils/validation.js'
+import { validateName, validateBirth, validateHeight } from './utils/validation.js'
 
 const FORM_STEPS = 4 // nombre, fecha, estatura, género
 
@@ -134,8 +137,8 @@ export default () => ({
   },
   get birthReaction() {
     if (validateBirth(this.form.birth)) return ''
-    const { sign, signEmoji } = zodiac(this.form.birth)
-    return `${sign} ${signEmoji} · ${ageFrom(this.form.birth)} años`
+    const { sign } = zodiac(this.form.birth)
+    return SIGN_REACTIONS[sign] ?? SIGN_REACTION_FALLBACK(sign)
   },
   get heightReaction() {
     return HEIGHT_REACTIONS.find((r) => Number(this.form.height) <= r.max)?.text ?? ''
@@ -197,10 +200,11 @@ export default () => ({
       .flatMap((text, i) => (i ? [{ text: name, hl: true }, { text, hl: false }] : [{ text, hl: false }]))
       .filter((p) => p.text)
   },
-  get finalMessage() {
-    return FINAL_MESSAGE(this.profile.name)
+  finalTitle: FINAL_TITLE,
+  get finalLines() {
+    return FINAL_LINES(this.profile.name)
   },
-  finalSubtitle: FINAL_SUBTITLE,
+  finalNote: FINAL_NOTE,
   get done() {
     return this.rejections >= MAX_REJECTIONS
   },
