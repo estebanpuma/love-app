@@ -893,6 +893,21 @@ h2 {
   font-size: clamp(1.3rem, 5.5vw, 1.8rem);
 }
 
+.final-lines {
+  margin: 8px 0 14px;
+}
+
+.final-line {
+  display: block;
+}
+
+.final-note {
+  margin: 0 0 16px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .match {
   display: inline-block;
   margin-bottom: 18px;

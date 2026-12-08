@@ -206,9 +206,14 @@
         </div>
         <div class="card center final">
           <div class="final-photo"><img :src="me.img" :alt="me.name" width="600" height="600" /></div>
-          <h1 class="final-title" x-text="finalMessage"></h1>
-          <p class="lead" x-text="finalSubtitle"></p>
-          <div class="match">Compatibilidad: <strong>100%</strong></div>
+          <h1 class="final-title" x-text="finalTitle"></h1>
+          <p class="lead final-lines">
+            <template x-for="(line, i) in finalLines" :key="i">
+              <span class="final-line" x-text="line"></span>
+            </template>
+          </p>
+          <div class="match">Compatibilidad: <strong>99%</strong></div>
+          <p class="final-note" x-text="finalNote"></p>
           <button class="btn" type="button" @click="reset()">Reiniciar 🔁</button>
         </div>
       </section>
